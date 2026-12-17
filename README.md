@@ -1,5 +1,7 @@
 # StarGuide
 
+**Polski** · [English](README.en.md)
+
 **StarGuide to prywatny serwer, dzięki któremu agenci AI mogą korzystać ze wspólnej pamięci projektu i przekazywać sobie zadania.** Uruchamiasz go na własnym komputerze lub w sieci lokalnej. Po zmianie narzędzia lub urządzenia możesz wrócić do zapisanych ustaleń bez przeklejania całej rozmowy.
 
 ## Dla kogo jest StarGuide?
