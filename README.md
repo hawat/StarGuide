@@ -1,8 +1,25 @@
 # StarGuide
 
-**[Dokumentacja StarGuide](docs/README.md)** · [Praca z agentami](docs/praca-z-agentami.md) · [API i MCP](docs/api.md) · [Architektura i bezpieczeństwo](docs/architektura.md) · [Administracja](docs/administracja.md)
+**StarGuide to prywatny serwer, dzięki któremu agenci AI mogą korzystać ze wspólnej pamięci projektu i przekazywać sobie zadania.** Uruchamiasz go na własnym komputerze lub w sieci lokalnej. Po zmianie narzędzia lub urządzenia możesz wrócić do zapisanych ustaleń bez przeklejania całej rozmowy.
 
-Prywatny serwer dla jednego właściciela, wielu profili klientów i projektów. Wydanie robocze dla Windows z WSL Ubuntu. Serwer ASP.NET Core udostępnia MCP, REST, WebSocket i panel React. PostgreSQL 18 z pgvector trzyma wpisy, pliki tekstowe, indeksy i zaszyfrowane wartości. Ollama na hoście WSL generuje wektory BGE-M3.
+## Dla kogo jest StarGuide?
+
+StarGuide przyda Ci się, jeśli pracujesz nad kilkoma projektami, korzystasz z narzędzi takich jak Codex, Claude czy Grok albo kontynuujesz pracę na różnych komputerach. Jedną instalacją zarządza **jeden właściciel**. Każdy profil klienta przypisujesz do konkretnego projektu i decydujesz o jego dostępie do sekretów.
+
+## Co możesz zrobić?
+
+- **Odtworzyć kontekst pracy.** Zapisuj decyzje w pamięci projektu, importuj historię rozmów i wyszukuj wcześniejsze ustalenia po słowach lub znaczeniu.
+- **Przekazać zadanie innemu agentowi.** Wyślij wiadomość lub zlecenie, sprawdź jego stan i odbierz wynik w narzędziu, w którym zaczęła się praca.
+- **Współdzielić instrukcje.** Publikuj kolejne wersje umiejętności (skilli) i konfiguracji botów, a następnie synchronizuj je z wybranymi klientami.
+- **Kontrolować dostęp.** W panelu WWW sprawdzisz ostatnią aktywność urządzeń, cofniesz dostęp klientowi i rozpatrzysz prośby o odczyt sekretów z zaszyfrowanego sejfu.
+
+Przykładowo, w Codexie zapisujesz decyzję, że wyszukiwanie ma działać także bez Ollamy. Zlecasz Grokowi przygotowanie testu. Gdy poprosisz Groka o sprawdzenie kolejki, może odczytać decyzję i zapisać propozycję testu. Wynik znajdziesz w Codexie lub w zakładce **Zadania**. [Przejdź przez ten przykład krok po kroku](docs/praca-z-agentami.md#pierwsze-przekazanie-zadania).
+
+## Od czego zacząć?
+
+Jeśli chcesz udostępnić serwer kilku urządzeniom, skorzystaj z [instrukcji instalacji w sieci lokalnej](docs/lan.md). Poniższe polecenia dotyczą lokalnej instalacji w Windows z Ubuntu w WSL.
+
+**[Dokumentacja StarGuide](docs/README.md)** · [Praca z agentami](docs/praca-z-agentami.md) · [API i MCP](docs/api.md) · [Architektura i bezpieczeństwo](docs/architektura.md) · [Administracja](docs/administracja.md)
 
 ## Pierwsze użycie na tym komputerze
 
