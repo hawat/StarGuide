@@ -1,5 +1,7 @@
 # StarGuide
 
+**[Dokumentacja StarGuide](docs/README.md)** · [Praca z agentami](docs/praca-z-agentami.md) · [API i MCP](docs/api.md) · [Architektura i bezpieczeństwo](docs/architektura.md) · [Administracja](docs/administracja.md)
+
 Prywatny serwer dla jednego właściciela, wielu profili klientów i projektów. Wydanie robocze dla Windows z WSL Ubuntu. Serwer ASP.NET Core udostępnia MCP, REST, WebSocket i panel React. PostgreSQL 18 z pgvector trzyma wpisy, pliki tekstowe, indeksy i zaszyfrowane wartości. Ollama na hoście WSL generuje wektory BGE-M3.
 
 ## Pierwsze użycie na tym komputerze
