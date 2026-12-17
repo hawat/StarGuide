@@ -64,6 +64,18 @@ public class Actions(Store db,Indexing index,IHttpContextAccessor http) {
         Admin();return await Changed(await Q("update entry set published=true where project=$1 and id=$2::uuid returning id",project,id));
     case "entry_delete":
         Admin();return await Changed(await Q("delete from entry where project=$1 and id=$2::uuid returning id",project,id));
+    case "sessions_grouped":
+        Admin();
+        return await Q("""
+            select name,count(*) total,max(created) created,
+              (array_agg(left(body->>'text',1200) order by case when body->>'number' ~ '^[0-9]{1,12}$' then (body->>'number')::bigint end)
+               filter(where body->>'text' like '%"role":"user"%'
+                 and body->>'text' not like '%<environment_context>%'
+                 and body->>'text' not like '%<user_instructions>%'
+                 and length(body->>'text')<=1200))[1] preview
+            from entry where project=$1 and kind='sessions' and published
+            group by name order by max(created) desc,name
+            """,project);
     case "sessions_history":
         return await Q("""
             select id,author,created,body from entry where project=$1 and name=$2 and kind='sessions' and published

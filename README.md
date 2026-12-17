@@ -110,3 +110,4 @@ systemctl --user status starguide-backup.timer
 ```
 
 Archiwa przechowuj również poza tym komputerem. Oddzielnie zabezpiecz ~/.config/starguide/recovery.key oraz ~/.config/starguide/keys/master. Pierwszy odszyfrowuje kopię bazy, drugi jest potrzebny do otwarcia sejfu. Klucz owner umożliwia zarządzanie serwerem. Timer działa w sesji systemd użytkownika Ubuntu i nadrabia opuszczone wykonanie po uruchomieniu. Brak automatycznej rotacji kopii i archiwizacji WAL. Monitoruj zajętość dysku.
+[Serwer LAN, panel stanu i OpenTelemetry](docs/lan.md)

@@ -1,5 +1,6 @@
 using System.Net.Http.Json;
 using System.Security.Cryptography;
+using System.Security.Cryptography.X509Certificates;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -19,7 +20,17 @@ if(!Regex.IsMatch(profile,"^[a-zA-Z0-9_-]+$"))throw new ArgumentException();
 var root=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"StarGuide",profile);
 Directory.CreateDirectory(root);
 var path=Path.Combine(root,"device.bin");
-using var api=new HttpClient(new HttpClientHandler{AllowAutoRedirect=false}){Timeout=TimeSpan.FromMinutes(2)};
+var handler=new SocketsHttpHandler{AllowAutoRedirect=false};
+var caPath=Path.Combine(root,"ca.crt");
+if(File.Exists(caPath)){
+    handler.SslOptions.CertificateChainPolicy=new X509ChainPolicy {
+        TrustMode=X509ChainTrustMode.CustomRootTrust,
+        CustomTrustStore={X509Certificate2.CreateFromPem(File.ReadAllText(caPath))},
+        ApplicationPolicy={new Oid("1.3.6.1.5.5.7.3.1")},
+        RevocationMode=X509RevocationMode.NoCheck
+    };
+}
+using var api=new HttpClient(handler){Timeout=TimeSpan.FromMinutes(2)};
 if(args[0]=="pair"){
     if(File.Exists(path))throw new IOException("Profile exists");
     var url=new Uri(args.ElementAtOrDefault(2)??"http://127.0.0.1:5188");
@@ -226,7 +237,9 @@ async Task Import(string file,string? area=null){
         }
         var text=Regex.Replace(line,@"(?i)(bearer\s+|sk-|ghp_|AKIA)[a-z0-9._-]{12,}","[REDACTED]");
         text=Regex.Replace(text,"(?i)(password|api[_-]?key|access_token|secret)\"?\\s*[:=]\\s*\"?[^\"\\s,}]+","$1=[REDACTED]");
-        await Call("sessions_import",new {name=session,version=Hash(session+"#"+number+":"+text),body=new {number,text}});
+        var version=Hash(session+"#"+number+":"+text);
+        text=Regex.Replace(text,@"(?i)\b(?:[a-f0-9]{48}|[a-f0-9]{64})\b","[REDACTED]");
+        await Call("sessions_import",new {name=session,version,body=new {number,text}});
         File.WriteAllLines(checkpoint,["0","0",number.ToString()]);
     }
     File.WriteAllLines(checkpoint,[info.Length.ToString(),info.LastWriteTimeUtc.Ticks.ToString(),number.ToString()]);

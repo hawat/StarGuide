@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="pl"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StarGuide · Stan systemu</title>
+<link rel="stylesheet" href="style.css">
+<header><strong>✦ StarGuide</strong><span id="host"></span><button>Odśwież ↻</button></header>
+<main>
+<section><small>MONITOR SYSTEMU</small><h1 role="status">Łączenie…</h1><div id="time"></div></section>
+<div id="metrics"></div>
+<article><h2>Klienci</h2><p>Aktywny klient wysłał uwierzytelnione żądanie w ciągu ostatnich 2 minut.</p>
+<div class="scroll"><table><thead><tr><th>Klient<th>ID<th>Aktywność<th>Ostatni kontakt</thead><tbody></tbody></table></div>
+<p id="empty"></p></article>
+<footer>Odświeżanie co 15 s · <span id="otel"></span></footer>
+</main><script src="status.js"></script></html>

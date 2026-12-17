@@ -4,8 +4,19 @@ using System.Net.WebSockets;
 using System.Collections.Concurrent;
 using Microsoft.AspNetCore.Diagnostics;
 using ModelContextProtocol.Server;
+using OpenTelemetry.Trace;
+using OpenTelemetry.Resources;
 
 var builder=WebApplication.CreateBuilder(args);
+var started=System.Diagnostics.Stopwatch.GetTimestamp();
+var publicStatus=builder.Configuration.GetValue<bool>("SG_PUBLIC_STATUS");
+using var modelProbe=new HttpClient {Timeout=TimeSpan.FromSeconds(2)};
+var tracing=!string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("OTEL_EXPORTER_OTLP_ENDPOINT"));
+if(tracing)
+    builder.Services.AddOpenTelemetry().ConfigureResource(r=>r.AddService("starguide"))
+        .WithTracing(t=>t.AddAspNetCoreInstrumentation(o=>{
+            o.Filter=c=>c.Request.Path.StartsWithSegments("/api") || c.Request.Path.StartsWithSegments("/mcp");
+        }).AddOtlpExporter());
 builder.Services.AddSingleton<Store>();
 builder.Services.AddSingleton<Indexing>();
 builder.Services.AddHostedService(s=>s.GetRequiredService<Indexing>());
@@ -16,6 +27,10 @@ builder.Services.AddMcpServer().WithHttpTransport(o=>o.Stateless=true).WithTools
 var app=builder.Build();
 var db=app.Services.GetRequiredService<Store>();
 await db.Init();
+// Caddy terminates TLS and connects over loopback. Keep the default trusted proxies.
+app.UseForwardedHeaders(new ForwardedHeadersOptions {
+    ForwardedHeaders=Microsoft.AspNetCore.HttpOverrides.ForwardedHeaders.XForwardedProto
+});
 app.UseExceptionHandler(a=>a.Run(async ctx=>{
     var ex=ctx.Features.Get<IExceptionHandlerFeature>()?.Error;
     ctx.Response.StatusCode=ex switch {
@@ -35,7 +50,7 @@ app.UseDefaultFiles();
 app.UseStaticFiles();
 app.UseWebSockets();
 app.Use(async (ctx,next)=>{
-    if(ctx.Request.Path=="/health" || ctx.Request.Path=="/api/v1/pair"){await next();return;}
+    if(ctx.Request.Path=="/health" || ctx.Request.Path=="/api/v1/pair" || (publicStatus && ctx.Request.Path=="/status/data")){await next();return;}
     var auth=ctx.Request.Headers.Authorization.ToString();
     if(ctx.WebSockets.IsWebSocketRequest && ctx.WebSockets.WebSocketRequestedProtocols.Count==2)
         auth="Bearer "+ctx.WebSockets.WebSocketRequestedProtocols[1];
@@ -52,6 +67,30 @@ app.Use(async (ctx,next)=>{
     await next();
 });
 app.MapGet("/health",async ()=>new {database=(await db.Query("select 1")).Count==1});
+if(publicStatus) app.MapGet("/status/data",async ()=>{
+    bool model=false;
+    if(Uri.TryCreate(builder.Configuration["SG_EMBED"],UriKind.Absolute,out var embed)){
+        try {
+            var tags=await modelProbe.GetFromJsonAsync<JsonObject>(new Uri(embed,"/api/tags"));
+            model=tags?["models"]?.AsArray().Any(m=>m?["name"]?.ToString() is "bge-m3:latest" or "bge-m3")==true;
+        } catch(Exception e) when(e is HttpRequestException or TaskCanceledException or System.Text.Json.JsonException or InvalidOperationException) {}
+    }
+    var counts=await db.Query("""
+        select (select count(*) from entry) entries,
+               (select count(*) from job where status='pending') pending,
+               (select count(*) from job where status='running') running,
+               count(*) chunks, count(embedding) indexed from chunk
+        """);
+    // Public view omits project names, hostnames, tokens and conversation content.
+    var clients=await db.Query("""
+        select left(md5(id::text),8) ref,
+               case when lower(client) in ('stardust','codex','grok','claude') then lower(client) else 'inny' end client,
+               seen, coalesce(seen>now()-interval '2 minutes',false) active
+        from device where not revoked and token is not null order by seen desc nulls last
+        """);
+    return new {counts=counts[0],clients,tracing,model,connections=Events.Clients.Count,
+        uptime=(long)System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalSeconds};
+});
 app.MapPost("/api/v1/pair",async (JsonObject data)=>{
     var token=Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
     var rows=await db.Query("update device set token=$1,pairing=null where pairing=$2 and expires>now() and not revoked returning id,project,client,bot",Store.Hash(token),Store.Hash(data.Required("code")));
