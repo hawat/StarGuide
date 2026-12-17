@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+<PropertyGroup>
+<TargetFramework>net10.0</TargetFramework>
+<ImplicitUsings>enable</ImplicitUsings>
+<Nullable>enable</Nullable>
+</PropertyGroup>
+<ItemGroup>
+<PackageReference Include="Npgsql" Version="10.0.4"/>
+<PackageReference Include="ModelContextProtocol.AspNetCore" Version="2.4.1"/>
+<PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.4"/>
+<PackageReference Include="Microsoft.OpenApi" Version="2.13.1"/>
+<EmbeddedResource Include="schema.sql"/>
+</ItemGroup>
+</Project>

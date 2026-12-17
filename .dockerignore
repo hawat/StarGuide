@@ -1,0 +1,10 @@
+**
+!server/
+!server/*.cs
+!server/*.csproj
+!server/schema.sql
+!server/wwwroot/
+!server/wwwroot/**
+
+server/bin
+server/obj

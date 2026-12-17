@@ -1,0 +1,13 @@
+bin/
+obj/
+node_modules/
+.env
+*.user
+dist/
+wwwroot/
+*.log
+.local/
+/.mcp.json
+/.codex/config.toml
+/.grok/config.toml
+__pycache__/
